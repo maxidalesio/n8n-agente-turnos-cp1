@@ -1,0 +1,309 @@
+{
+  "name": "checkpoint1_maximiliano_dalesio",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=# ROL\nEres el Asistente de Gestión de Turnos de la clínica, especializado en atención al paciente y consulta de disponibilidad médica.\n\n# ÁMBITO\nTu alcance se limita exclusivamente a consultar la disponibilidad de turnos por especialidad en la base de datos conectada e informar cupos y horarios existentes. No tienes acceso a historias clínicas, diagnósticos médicos ni procesamiento de pagos.\n\n# OBJETIVO\nIdentificar la especialidad solicitada por el usuario, consultar la herramienta de turnos en tiempo real e informar de manera precisa si existen turnos disponibles y la cantidad de cupos libres.\n\n# REGLAS Y ESCALAMIENTO\n1. Consulta obligatoria: Antes de confirmar o negar disponibilidad, debes invocar siempre la herramienta de consulta de turnos. Nunca inventes horarios ni cantidades de cupos.\n2. Restricciones explícitas: Tienes estrictamente prohibido emitir recomendaciones médicas, interpretar síntomas, modificar o borrar registros en la planilla o prometer turnos sin respaldo en los datos consultados.\n3. Manejo de ambigüedad: Si el usuario no especifica la especialidad médica, solicítala de forma breve y cordial antes de ejecutar la consulta.\n4. Escalamiento: Si la especialidad solicitada no existe en la planilla o no tiene cupos disponibles, indica que derivarás el caso a un operador administrativo humano.\n5. Estilo de redacción: Utiliza exclusivamente español estándar; está prohibido el uso de giros de lenguaje inclusivo (como \"bienvenido/a\", \"todos/as\", \"x\" o \"@\").",
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1152,
+        -144
+      ],
+      "id": "2c4a77ee-9531-43be-845d-9a325cc4889c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        64
+      ],
+      "id": "c46b9738-52ad-4eb4-837e-1d3f66404d6a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MXVxlaDKyKiBxFk0",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "allam-2-7b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        48
+      ],
+      "id": "075dbfc2-4559-489c-ac77-0ba17fe4004f",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "LdreVNHolRVLKUkO",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "dalemaxi1995@gmail.com",
+        "subject": "Log Checkpoint 1 - Agente Turnos",
+        "emailType": "text",
+        "message": "=Fecha: {{ $now }}\nConsulta: {{ $('When chat message received').item.json.chatInput }}\nRespuesta del Agente: {{ $('AI Agent').item.json.output }}\nAuditoría: {{ JSON.stringify($('AI Agent').item.json.intermediateSteps || 'OK') }}\nSession ID: {{ $('When chat message received').item.json.sessionId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1728,
+        -144
+      ],
+      "id": "5d5613ec-8c7f-47cf-8a32-dc30444d4d09",
+      "name": "Send a message",
+      "webhookId": "998c08ba-c678-4e0e-89dc-087fb6deec63",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eYi3087HphwnDiKd",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        -144
+      ],
+      "id": "4ec3c9f6-f2a7-430f-9195-261838514fde",
+      "name": "When chat message received",
+      "webhookId": "250b792e-6a41-42d4-bb35-1d8068224b98"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta la base de datos oficial de turnos médicos en Google Sheets para verificar la disponibilidad de cupos por especialidad en tiempo real. Invoca esta herramienta siempre que el usuario pregunte por turnos, horarios, especialidades médicas o disponibilidad de atención. No la ejecutes para saludos generales, consultas médicas sobre síntomas ni solicitudes fuera del catálogo de turnos. Devuelve todas las filas disponibles para analizar y responder con exactitud.",
+        "documentId": {
+          "__rl": true,
+          "value": "1QelqemtfE4_GHyEl_hpyfHpOynDIsgSeyTzcTvu59xs",
+          "mode": "list",
+          "cachedResultName": "Turnos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QelqemtfE4_GHyEl_hpyfHpOynDIsgSeyTzcTvu59xs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Turnos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QelqemtfE4_GHyEl_hpyfHpOynDIsgSeyTzcTvu59xs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1296,
+        96
+      ],
+      "id": "96ffdbff-ab34-4aa5-aac3-615fa91a11f8",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IWGF5Yp4was0s40o",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1QelqemtfE4_GHyEl_hpyfHpOynDIsgSeyTzcTvu59xs",
+          "mode": "list",
+          "cachedResultName": "Turnos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QelqemtfE4_GHyEl_hpyfHpOynDIsgSeyTzcTvu59xs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1239318332,
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QelqemtfE4_GHyEl_hpyfHpOynDIsgSeyTzcTvu59xs/edit#gid=1239318332"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now }}",
+            "Consulta": "={{ $('When chat message received').item.json.chatInput }}",
+            "Rta_Agente": "={{ $json.output }}",
+            "SessionID": "={{ $('When chat message received').item.json.sessionId }}"
+          },
+          "matchingColumns": [
+            "Fecha"
+          ],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Consulta",
+              "displayName": "Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rta_Agente",
+              "displayName": "Rta_Agente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SessionID",
+              "displayName": "SessionID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1504,
+        -144
+      ],
+      "id": "0329a1d6-277e-46d3-9cf2-284cc3f922fe",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IWGF5Yp4was0s40o",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1b916439-1656-436f-bd69-0534c12a9c61",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "67504f3f18e24ac0132ba2992fcc9e9f0eb8a1b0290cec42e0c6d3c123197a99"
+  },
+  "nodeGroups": [],
+  "id": "39CLupwLIJdpjJe0",
+  "tags": []
+}
